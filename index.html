@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Network Traffic Triage Tool</title>
+    <meta name="description" content="An educational, browser-based network traffic triage tool for analyzing Wireshark CSV exports locally with explainable detection rules." />
+    <meta property="og:title" content="Network Traffic Triage Tool" />
+    <meta property="og:description" content="An educational, browser-based network traffic triage tool for analyzing Wireshark CSV exports locally with explainable detection rules." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+      <div class="header-container">
+        <div class="brand-wrapper">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Network Traffic Triage Tool</h1>
+            <p class="brand-subtitle">Educational SOC Packet Triage & Anomaly Identification</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="#xai-copilot-section" class="btn btn-accent" style="border-color: rgba(52, 211, 153, 0.4); color: #34d399; background: rgba(52, 211, 153, 0.1); text-decoration: none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            XAI Co-Pilot
+          </a>
+          <a href="#threat-intel-section" class="btn btn-accent" style="border-color: rgba(96, 165, 250, 0.4); text-decoration: none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            Threat Intel Research
+          </a>
+          <button id="open-settings-btn" class="btn btn-accent" aria-label="Configure detection thresholds">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            Threshold Settings
+          </button>
+          <a href="#analyst-guide" class="btn" style="text-decoration: none;">
+            Analyst Guide
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Privacy Guarantee Banner -->
+    <section class="banner banner-privacy" aria-label="Privacy Notice">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <div>
+        <strong>Local Privacy Guarantee:</strong> Your packet capture data is analysed locally in your browser and is not uploaded anywhere.
+      </div>
+    </section>
+
+    <!-- Educational & Legal Disclaimer Banner -->
+    <section class="banner banner-disclaimer" aria-label="Disclaimer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: #fbbf24;">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <div>
+        Educational network triage tool. Alerts indicate activity worth investigating and do not prove malicious behaviour. Only analyse traffic from systems and networks you own or are authorised to monitor.
+      </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Upload & Quick Demo Panel -->
+      <section class="ingest-grid">
+        <!-- Upload Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                Upload Wireshark CSV
+              </h2>
+              <p class="card-subtitle">Export your packet list from Wireshark (File &gt; Export Packet Dissections &gt; As CSV...)</p>
+            </div>
+          </div>
+
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drag and drop Wireshark CSV here or click to browse">
+            <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <polyline points="9 15 12 12 15 15"></polyline>
+            </svg>
+            <div class="drop-text">Drag & drop your Wireshark CSV file here</div>
+            <div class="drop-subtext">or click anywhere in this box to select from your device</div>
+            <button type="button" id="browse-btn" class="btn btn-sm btn-primary" style="margin-top: 0.85rem;">
+              📁 Browse CSV File
+            </button>
+          </div>
+          <!-- Hidden Native File Input (placed outside drop zone to prevent event bubbling conflicts) -->
+          <input type="file" id="file-input" accept=".csv,.txt,text/csv,text/plain" style="display: none;" aria-label="Upload CSV File" />
+
+          <!-- Upload Status Box -->
+          <div id="file-status-box" class="file-status-box hidden">
+            <div class="file-status-header">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <strong id="file-name-display" class="text-mono" style="color: #f8fafc;">-</strong>
+                <span id="demo-badge" class="badge badge-demo hidden">Demo Data</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span id="parse-status-badge" class="badge badge-success">Parsed Successfully</span>
+                <button id="clear-data-btn" class="btn btn-sm" style="background: rgba(239, 68, 68, 0.12); color: #f87171; border-color: rgba(239, 68, 68, 0.3);" title="Clear loaded capture and reset">✕ Clear</button>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #94a3b8;">
+              <span id="packet-count-display">0 packets loaded</span>
+              <span>Local browser parsing</span>
+            </div>
+            <div id="missing-fields-notice" class="badge badge-warning hidden" style="margin-top: 0.5rem; width: 100%; border-radius: 4px; font-weight: normal; text-transform: none; text-align: left;">
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-Click Interactive Demo Scenarios -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Instant Lab Scenarios
+              </h2>
+              <p class="card-subtitle">Test and demonstrate without needing your own packet files</p>
+            </div>
+          </div>
+
+          <div class="demo-buttons-grid">
+            <button id="load-sample-normal" class="demo-card" aria-label="Load normal traffic demo">
+              <div class="demo-card-title">
+                <span>1. Normal Traffic Baseline</span>
+                <span class="badge badge-low">Clean</span>
+              </div>
+              <div class="demo-card-desc">Ordinary DNS, HTTPS, NTP, and ARP traffic. Demonstrates that healthy traffic produces zero alerts.</div>
+            </button>
+
+            <button id="load-sample-highvol" class="demo-card" aria-label="Load high volume traffic demo">
+              <div class="demo-card-title">
+                <span>2. High-Volume Source</span>
+                <span class="badge badge-medium">Trigger &gt; 50</span>
+              </div>
+              <div class="demo-card-desc">Simulates one internal endpoint generating 60+ packets to test the volume threshold and discuss file transfers vs exfiltration.</div>
+            </button>
+
+            <button id="load-sample-mixed" class="demo-card" aria-label="Load mixed SOC lab demo">
+              <div class="demo-card-title">
+                <span>3. Mixed SOC Lab Capture</span>
+                <span class="badge badge-high">Multi-Anomaly</span>
+              </div>
+              <div class="demo-card-desc">A rich educational dataset with host sweeps (18 destinations), ping bursts (35 ICMPs), DNS queries, and port probes.</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clean Empty State (Displayed when no capture is loaded) -->
+      <section id="empty-state-section" class="card" style="text-align: center; padding: 3.5rem 1.5rem;">
+        <div style="max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 0.85rem;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); display: flex; align-items: center; justify-content: center; color: var(--accent-cyan);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc;">Workspace Clean — Awaiting CSV Upload</h3>
+          <p style="font-size: 0.88rem; color: #94a3b8; line-height: 1.6;">
+            No background data or previous packets are loaded. Upload your Wireshark CSV file above (or click a test scenario) to generate a 100% accurate, live local triage report.
+          </p>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-top: 0.5rem;">
+            <span class="badge badge-info" style="font-size: 0.75rem;">🔒 100% Client-Side Private</span>
+            <span class="badge badge-info" style="font-size: 0.75rem;">⚡ Zero Server Uploads</span>
+            <span class="badge badge-info" style="font-size: 0.75rem;">🎯 Explainable Detections</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Section (Overview, Metrics, Alerts) -->
+      <section id="dashboard-section" class="hidden" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Total Packets</span>
+            <span id="metric-total-packets" class="metric-value">0</span>
+            <span class="metric-meta">Processed in memory</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Unique Source IPs</span>
+            <span id="metric-unique-sources" class="metric-value">0</span>
+            <span class="metric-meta">Distinct initiating endpoints</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Unique Destination IPs</span>
+            <span id="metric-unique-dests" class="metric-value">0</span>
+            <span class="metric-meta">Distinct contacted nodes</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Most Active Source</span>
+            <span id="metric-active-source" class="metric-value" style="font-size: 1.15rem;">-</span>
+            <span id="metric-active-source-meta" class="metric-meta">0 packets</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Top Destination</span>
+            <span id="metric-contacted-dest" class="metric-value" style="font-size: 1.15rem;">-</span>
+            <span id="metric-contacted-dest-meta" class="metric-meta">0 packets</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Dominant Protocol</span>
+            <span id="metric-common-proto" class="metric-value" style="font-size: 1.25rem;">-</span>
+            <span id="metric-common-proto-meta" class="metric-meta">0 packets</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Average Packet Size</span>
+            <span id="metric-avg-len" class="metric-value" style="font-size: 1.25rem;">-</span>
+            <span class="metric-meta">Frame length in bytes</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Capture Duration</span>
+            <span id="metric-capture-duration" class="metric-value" style="font-size: 1.25rem;">-</span>
+            <span id="metric-packet-rate" class="metric-meta">Time span &amp; rate</span>
+          </div>
+        </div>
+
+        <!-- Investigation Score & Explainable Feature Attribution Banner -->
+        <div class="score-card score-card-wrapper">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;">
+            <div class="score-left">
+              <div id="score-value" class="score-circle">0</div>
+              <div class="score-info">
+                <h3 id="score-label">Baseline Traffic</h3>
+                <p>Transparent Investigation Priority Score based on explainable statistical features &amp; rule triggers.</p>
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+              <div id="score-breakdown" class="score-breakdown">
+                <!-- Dynamically populated with +20, +15 tags -->
+              </div>
+              <button type="button" id="export-report-btn" class="btn btn-sm btn-accent" title="Download SOC Triage Report as Markdown">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export Report (.md)
+              </button>
+            </div>
+          </div>
+
+          <div id="score-attribution-container" class="attribution-bar-container hidden">
+            <div class="attribution-header">
+              <span>Explainable Score Attribution (Why this score?)</span>
+              <span id="attribution-total-text">100% of priority score explained</span>
+            </div>
+            <div id="attribution-track" class="attribution-track" role="img" aria-label="Score contribution breakdown bar"></div>
+            <div id="attribution-legend" class="attribution-legend"></div>
+          </div>
+        </div>
+
+        <!-- Analytics Grid (Top Sources, Top Destinations, Protocols) -->
+        <div class="dashboard-grid">
+          <!-- Top Sources -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Top 10 Source Hosts</h3>
+              <span class="card-subtitle">By packet count</span>
+            </div>
+            <div id="top-sources-list" class="rank-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Top Destinations & Protocol Breakdown -->
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Top 10 Destinations</h3>
+                <span class="card-subtitle">By packet count</span>
+              </div>
+              <div id="top-dests-list" class="rank-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Protocol Distribution</h3>
+                <span class="card-subtitle">Active protocols observed</span>
+              </div>
+              <div id="proto-distribution-list" class="rank-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerts & Triage Section -->
+        <div class="card">
+          <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <h3 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #fbbf24;">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                Triage Alerts &amp; Investigative Findings
+              </h3>
+              <p class="card-subtitle">Explainable rule detections with benign explanations and suggested analyst steps</p>
+            </div>
+            <span id="alert-count-badge" class="badge badge-warning">0 Alerts</span>
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="filter-bar">
+            <input type="text" id="alert-search-input" class="search-input" placeholder="Search alerts by IP, rule name, or keyword..." />
+            
+            <select id="alert-severity-filter" class="select-filter" aria-label="Filter alerts by severity">
+              <option value="ALL">All Severities</option>
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Low">Low Priority</option>
+              <option value="Informational">Informational</option>
+            </select>
+
+            <select id="alert-source-filter" class="select-filter" aria-label="Filter alerts by source IP">
+              <option value="ALL">All Source IPs</option>
+            </select>
+          </div>
+
+          <!-- Alert Cards Feed -->
+          <div id="alerts-feed" class="alerts-feed" style="margin-top: 1rem;">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Raw Packet Inspection Preview -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Packet Inspection Table</h3>
+              <p class="card-subtitle">Initial capture preview (first 50 packets)</p>
+            </div>
+            <span id="packet-table-count" class="badge badge-demo">0 packets</span>
+          </div>
+          <div class="table-container">
+            <table class="packet-table">
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Time</th>
+                  <th>Source</th>
+                  <th>Destination</th>
+                  <th>Protocol</th>
+                  <th>Length</th>
+                  <th>Info</th>
+                </tr>
+              </thead>
+              <tbody id="packet-table-body">
+                <!-- Rendered safely by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Privacy-Safe Explainable AI (XAI) Analyst Co-Pilot -->
+        <div id="xai-copilot-section" class="card xai-copilot-panel">
+          <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <h3 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #34d399;">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                Explainable AI (XAI) Triage Co-Pilot
+              </h3>
+              <p class="card-subtitle">Correlates triggered alerts and teaches investigative reasoning using a strictly anonymized summary</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span class="badge badge-low">IPs Masked Locally</span>
+              <button type="button" id="xai-toggle-preview-btn" class="btn btn-sm">Inspect Anonymized Data</button>
+              <button type="button" id="xai-clear-chat-btn" class="btn btn-sm hidden">Clear Chat</button>
+            </div>
+          </div>
+
+          <p style="font-size: 0.82rem; color: #94a3b8;">
+            Your real IP addresses and packet payloads <strong>never leave your browser</strong>. All endpoints are automatically masked (<code class="text-mono">Host-A</code>, <code class="text-mono">Host-B</code>) before asking the AI Co-Pilot to correlate patterns.
+          </p>
+
+          <!-- Local-only IP Alias Legend -->
+          <div id="xai-alias-legend" class="xai-alias-legend hidden">
+            <span style="font-size: 0.74rem; color: #94a3b8; font-weight: 600;">Local Legend (Browser-Only):</span>
+          </div>
+
+          <!-- Toggleable Anonymized JSON Preview -->
+          <pre id="xai-payload-preview" class="xai-payload-preview hidden"></pre>
+
+          <!-- Quick XAI Prompts -->
+          <div class="intel-chips-wrapper">
+            <button type="button" class="intel-chip xai-quick-prompt" data-prompt="Explain how the triggered alerts in this capture connect together and which host deserves priority review first.">Correlate All Alerts</button>
+            <button type="button" class="intel-chip xai-quick-prompt" data-prompt="What are the strongest benign or false-positive explanations for these patterns, and how do I rule them out?">Rule Out False Positives</button>
+            <button type="button" class="intel-chip xai-quick-prompt" data-prompt="Based on the timing cadence and TCP SYN handshake ratios, does this look automated or like normal user browsing?">Analyze Timing &amp; Handshakes</button>
+            <button type="button" class="intel-chip xai-quick-prompt" data-prompt="What exact Wireshark filters and Windows or Linux host logs should an analyst check next?">Next Verification Steps</button>
+          </div>
+
+          <!-- Scrollable Multi-Turn Chat Thread -->
+          <div id="xai-chat-thread" class="xai-chat-thread hidden" aria-live="polite"></div>
+
+          <div id="xai-loading-box" class="hidden" style="margin-top: 0.75rem; padding: 1rem; text-align: center; background: rgba(15, 23, 42, 0.6); border-radius: var(--radius-md); border: 1px solid #1e293b;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 0.75rem;">
+              <div class="spinner"></div>
+              <span style="font-size: 0.85rem; color: #94a3b8;">Analyzing anonymized XAI metrics...</span>
+            </div>
+          </div>
+
+          <form id="xai-chat-form" class="intel-input-group">
+            <input type="text" id="xai-chat-input" class="intel-input" placeholder="Ask the XAI Co-Pilot about your triage results (e.g., Why is Host-A flagged?)" required />
+            <button type="submit" id="xai-chat-submit" class="btn btn-primary" style="padding: 0.6rem 1.25rem;">
+              <span>Ask XAI</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Threat Intel & Protocol Research (Grounded with Google Search) -->
+        <div id="threat-intel-section" class="card intel-panel">
+          <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <h3 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #60a5fa;">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                Threat Intelligence &amp; Protocol Research
+              </h3>
+              <p class="card-subtitle">Grounded in real-time with Google Search to identify CVEs, known tool behaviors, and MITRE ATT&amp;CK tactics</p>
+            </div>
+            <span class="badge" style="background: rgba(96, 165, 250, 0.15); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.3);">
+              Google Search Grounding
+            </span>
+          </div>
+
+          <p style="font-size: 0.82rem; color: #94a3b8;">
+            Select a quick research topic or ask about any port, protocol, CVE, or network technique to retrieve up-to-date threat intel. <em>(Your uploaded packet capture stays 100% private in your browser; only your research search term is queried.)</em>
+          </p>
+
+          <div class="intel-chips-wrapper">
+            <button type="button" class="intel-chip" data-query="Security risks and common vulnerabilities associated with SMB port 445">SMB Port 445 Risks &amp; CVEs</button>
+            <button type="button" class="intel-chip" data-query="Remote Desktop Protocol port 3389 known attack vectors and security hardening">RDP Port 3389 Vectors</button>
+            <button type="button" class="intel-chip" data-query="DNS tunneling detection techniques and IOCs for SOC analysts">DNS Tunneling Indicators</button>
+            <button type="button" class="intel-chip" data-query="MITRE ATT&amp;CK techniques for internal network port scanning and host discovery">MITRE ATT&amp;CK Network Discovery</button>
+            <button type="button" class="intel-chip" data-query="Common causes and mitigation for TCP SYN flood attacks">TCP SYN Flood Analysis</button>
+            <button type="button" class="intel-chip" data-query="Legitimate benign uses of ICMP Echo traffic in corporate networks">Benign ICMP Enterprise Uses</button>
+          </div>
+
+          <form id="intel-search-form" class="intel-input-group">
+            <input type="text" id="intel-query-input" class="intel-input" placeholder="e.g., What are recent vulnerabilities for port 445 SMB? or MITRE ATT&CK for ping sweeps" required />
+            <button type="submit" id="intel-search-submit" class="btn btn-primary" style="padding: 0.6rem 1.25rem;">
+              <span>Research</span>
+            </button>
+          </form>
+
+          <div id="intel-loading-box" class="hidden" style="margin-top: 1rem; padding: 1.5rem; text-align: center; background: rgba(15, 23, 42, 0.6); border-radius: var(--radius-md); border: 1px solid #1e293b;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 0.75rem;">
+              <div class="spinner"></div>
+              <span style="font-size: 0.85rem; color: #94a3b8;">Gathering live threat intelligence via Google Search...</span>
+            </div>
+          </div>
+
+          <div id="intel-result-box" class="intel-result-box hidden">
+            <div id="intel-result-content"></div>
+            <div id="intel-sources-container" class="intel-sources-container hidden">
+              <div class="intel-sources-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                Google Search Grounding Sources
+              </div>
+              <div id="intel-source-list" class="intel-source-list"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Educational Center: How to Think Like an Analyst -->
+      <section id="analyst-guide" class="card" style="margin-top: 1rem;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #38bdf8;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              How to Think Like an Analyst
+            </h2>
+            <p class="card-subtitle">Foundational mental models for network triage and incident investigation</p>
+          </div>
+        </div>
+
+        <div class="quote-highlight">
+          "An anomaly is a starting point for investigation, not proof of compromise. Detection tells an analyst where to look. Investigation determines what actually happened."
+        </div>
+
+        <div class="guide-accordion">
+          <div class="guide-item">
+            <div class="guide-summary">
+              <span>The 7-Step SOC Analyst Triage Workflow</span>
+              <span>▼</span>
+            </div>
+            <div class="guide-details">
+              <ol>
+                <li><strong>Observe Unusual Behaviour:</strong> Look for statistical outliers in packet counts, destination diversity, or rare protocols.</li>
+                <li><strong>Identify the Source and Destination:</strong> Note the IP addresses, domain names, MAC addresses, and device roles involved.</li>
+                <li><strong>Determine Which Protocol is Involved:</strong> Is it standard encrypted web traffic (TLS 443), infrastructure management (SMB 445 / RDP 3389), or diagnostic traffic (ICMP)?</li>
+                <li><strong>Establish Whether the Activity is Expected:</strong> Check standard baselines. Is this machine a database server that routinely transfers large backups at 2 AM?</li>
+                <li><strong>Look for Supporting Indicators:</strong> Were there connection resets (RST)? Did a port scan immediately precede an SMB authentication request?</li>
+                <li><strong>Correlate with Other Security Telemetry:</strong> Cross-reference with EDR logs, authentication records, DHCP lease tables, and asset inventory.</li>
+                <li><strong>Decide Whether Further Investigation is Required:</strong> Classify the event as benign true positive (expected maintenance), false positive, or an actionable security incident requiring escalation.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="guide-item">
+            <div class="guide-summary">
+              <span>Wireshark Export Workflow for Beginners</span>
+              <span>▼</span>
+            </div>
+            <div class="guide-details">
+              <ol>
+                <li>Open <strong>Wireshark</strong> on your workstation.</li>
+                <li>Select your network adapter and capture traffic in an authorised environment (e.g., your home test lab or virtual machine).</li>
+                <li>Stop the capture after gathering 30–60 seconds of traffic.</li>
+                <li>Navigate to: <code>File</code> &gt; <code>Export Packet Dissections</code> &gt; <code>As CSV...</code></li>
+                <li>Ensure the packet summary columns (No., Time, Source, Destination, Protocol, Length, Info) are checked and save the file.</li>
+                <li>Drag and drop that CSV file directly into this tool to inspect the triage report.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="guide-item">
+            <div class="guide-summary">
+              <span>Why Thresholds Are Context-Dependent</span>
+              <span>▼</span>
+            </div>
+            <div class="guide-details">
+              <p>
+                In this application, the default thresholds (e.g., 50 packets per source, 10 unique destinations) are configured for small educational packet captures.
+              </p>
+              <p>
+                In a real-world enterprise network, thresholds must be adjusted dynamically based on the environment:
+              </p>
+              <ul>
+                <li>A high-traffic web server legitimately handles tens of thousands of connections per minute.</li>
+                <li>A medical IoT heart monitor on an isolated VLAN that suddenly contacts 15 external IP addresses should immediately trigger critical alarms.</li>
+                <li>Always calibrate your baseline against the host's normal operational profile.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-item">
+            <div class="guide-summary">
+              <span>Recruiter &amp; Demonstration Guide (4 Scenarios)</span>
+              <span>▼</span>
+            </div>
+            <div class="guide-details">
+              <p>When presenting this project in an interview or video walkthrough, follow this structured demo:</p>
+              <ul>
+                <li><strong>Test 1 (Normal Traffic):</strong> Click <em>"1. Normal Traffic Baseline"</em>. Point out that the dashboard shows clean metrics and 0 triggered alerts, emphasizing that baseline stability is normal.</li>
+                <li><strong>Test 2 (High Volume):</strong> Click <em>"2. High-Volume Source"</em>. Highlight the <em>"High Packet Volume"</em> alert. Explain that this flags a source for review, but could easily be a file backup or Windows update.</li>
+                <li><strong>Test 3 (Network Scanning):</strong> Click <em>"3. Mixed SOC Lab Capture"</em>. Point out the <em>"Possible Host Scanning"</em> (18 targets), <em>"Port Scanning"</em>, and <em>"High ICMP"</em> alerts.</li>
+                <li><strong>Test 4 (Investigation Mindset):</strong> Open the alert card, read the <em>"Suggested Investigation Steps"</em>, and reiterate: <em>"An anomaly is a starting point for investigation, not proof of compromise."</em></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Threshold Settings Modal -->
+    <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h3 id="modal-title" style="font-size: 1.15rem; font-weight: 700; color: #f8fafc;">Detection Threshold Settings</h3>
+            <p style="font-size: 0.8rem; color: #94a3b8;">Adjust the sensitivity of the rule-based triage engine</p>
+          </div>
+          <button id="close-settings-btn" class="btn btn-sm" aria-label="Close modal">✕</button>
+        </div>
+
+        <div class="threshold-grid">
+          <div class="threshold-group">
+            <label for="thresh-packet-vol">
+              <span>Rule 1: Packets per source host</span>
+              <span class="text-mono text-cyan">[Default: 50]</span>
+            </label>
+            <input type="number" id="thresh-packet-vol" class="threshold-input" min="5" max="5000" />
+            <span>Flags hosts producing packet counts above this threshold.</span>
+          </div>
+
+          <div class="threshold-group">
+            <label for="thresh-host-scan">
+              <span>Rule 2: Unique destinations per host</span>
+              <span class="text-mono text-cyan">[Default: 10]</span>
+            </label>
+            <input type="number" id="thresh-host-scan" class="threshold-input" min="2" max="1000" />
+            <span>Flags potential horizontal host discovery and network sweeps.</span>
+          </div>
+
+          <div class="threshold-group">
+            <label for="thresh-port-scan">
+              <span>Rule 3: Unique destination ports on same target</span>
+              <span class="text-mono text-cyan">[Default: 10]</span>
+            </label>
+            <input type="number" id="thresh-port-scan" class="threshold-input" min="2" max="500" />
+            <span>Flags vertical service and port scanning patterns.</span>
+          </div>
+
+          <div class="threshold-group">
+            <label for="thresh-icmp">
+              <span>Rule 4: ICMP packets per source</span>
+              <span class="text-mono text-cyan">[Default: 30]</span>
+            </label>
+            <input type="number" id="thresh-icmp" class="threshold-input" min="5" max="1000" />
+            <span>Flags elevated ping activity and potential ICMP sweeps.</span>
+          </div>
+
+          <div class="threshold-group">
+            <label for="thresh-dns">
+              <span>Rule 5: DNS packets per source</span>
+              <span class="text-mono text-cyan">[Default: 30]</span>
+            </label>
+            <input type="number" id="thresh-dns" class="threshold-input" min="5" max="1000" />
+            <span>Flags intensive name-resolution surges.</span>
+          </div>
+
+          <div class="threshold-group">
+            <label for="thresh-repeat">
+              <span>Rule 6: Repeated source-to-destination packets</span>
+              <span class="text-mono text-cyan">[Default: 40]</span>
+            </label>
+            <input type="number" id="thresh-repeat" class="threshold-input" min="5" max="2000" />
+            <span>Flags long-running or continuous pair communications.</span>
+          </div>
+
+          <div class="threshold-group">
+            <label for="thresh-syn">
+              <span>Rule 7: TCP SYN connection attempts</span>
+              <span class="text-mono text-cyan">[Default: 15]</span>
+            </label>
+            <input type="number" id="thresh-syn" class="threshold-input" min="3" max="1000" />
+            <span>Flags repeated SYN connection requests.</span>
+          </div>
+        </div>
+
+        <div style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem; border-radius: 6px; border: 1px solid #1e293b; font-size: 0.78rem; color: #94a3b8; margin-bottom: 1rem;">
+          <strong style="color: #cbd5e1;">Educational Note:</strong> Thresholds should be adjusted based on the environment. A busy server may legitimately generate thousands of packets, while the same activity from another endpoint might deserve investigation.
+        </div>
+
+        <div style="display: flex; justify-content: space-between; gap: 0.75rem;">
+          <button id="reset-settings-btn" class="btn" type="button">Reset Defaults</button>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="save-settings-btn" class="btn btn-primary" type="button">Save &amp; Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Application Footer -->
+    <footer class="app-footer">
+      <div class="footer-container">
+        <div><strong>Network Traffic Triage Tool</strong> — Built for Cybersecurity Students and SOC Enthusiasts.</div>
+        <div>All analysis runs 100% locally in the browser with zero telemetry or remote tracking.</div>
+      </div>
+    </footer>
+
+    <!-- Load Vanilla JavaScript Logic Engine -->
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Network Traffic Triage Tool",
+  "description": "An educational, browser-based network traffic triage tool for analyzing Wireshark CSV exports locally with explainable detection rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
